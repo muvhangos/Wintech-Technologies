@@ -1,5 +1,3 @@
-
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -80,10 +78,19 @@
       border-radius: 8px;
       text-decoration: none;
       transition: 0.3s;
+      border: none;
+      cursor: pointer;
+      font-size: 1em;
+      width: 100%;
     }
 
     .btn:hover {
       background: #007bff;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .social-buttons {
@@ -123,6 +130,7 @@
       background: rgba(0,0,0,0.5);
       justify-content: center;
       align-items: center;
+      z-index: 999;
     }
 
     .modal-content {
@@ -151,6 +159,14 @@
       border-radius: 8px;
       border: 1px solid #ccc;
       font-size: 1em;
+      box-sizing: border-box;
+    }
+
+    #formStatus {
+      display: none;
+      font-weight: bold;
+      margin-top: 10px;
+      text-align: center;
     }
   </style>
 </head>
@@ -195,30 +211,35 @@
     <h2>Contact Us</h2>
     <div class="card">
       <p>Email: <a href="mailto:muvhangos@gmail.com">muvhangos@gmail.com</a></p>
-      <p>Phone / WhatsApp: <a href="https://wa.me/27837872798" target="_blank">+27 83 87 2798)</a></p>
+      <p>Phone / WhatsApp: <a href="https://wa.me/27837872798" target="_blank">+27 83 787 2798</a></p>
 
       <div class="social-buttons">
         <a href="https://wa.me/27837872798" target="_blank" class="whatsapp">📱 Chat on WhatsApp</a>
         <a href="https://www.facebook.com/share/1C5GTsFUg4/" target="_blank" class="facebook">Visit Facebook</a>
       </div>
 
-      <form id="contactForm">
+      <form id="contactForm" action="https://formsubmit.co/ajax/muvhangos@gmail.com" method="POST">
+        <input type="hidden" name="_subject" value="New message from Wintech Website">
+        <input type="hidden" name="_captcha" value="false">
+        <input type="hidden" name="_template" value="table">
+
         <label for="name">Name:</label>
-        <input type="text" id="name" required>
+        <input type="text" id="name" name="name" required>
 
         <label for="email">Email:</label>
-        <input type="email" id="email" required>
+        <input type="email" id="email" name="email" required>
 
         <label for="message">Message:</label>
-        <textarea id="message" rows="4" required></textarea>
+        <textarea id="message" name="message" rows="4" required></textarea>
 
-        <button type="submit" class="btn">Send Message</button>
+        <button type="submit" class="btn" id="sendBtn">Send Message</button>
+        <p id="formStatus"></p>
       </form>
     </div>
   </section>
 
   <footer>
-    <p>&copy; 2025 Wintech Technology | <a href="mailto:muvhangos@gmail.com" style="color:white;">muvhangos@gmail.com</a></p>
+    <p>&copy; 2026 Wintech Technology | <a href="mailto:muvhangos@gmail.com" style="color:white;">muvhangos@gmail.com</a></p>
   </footer>
 
   <div id="successModal" class="modal">
@@ -232,17 +253,34 @@
   <script>
     const form = document.getElementById('contactForm');
     const modal = document.getElementById('successModal');
+    const status = document.getElementById('formStatus');
+    const sendBtn = document.getElementById('sendBtn');
 
-    form.addEventListener('submit', function(e) {
+    form.addEventListener('submit', async function(e) {
       e.preventDefault();
-      modal.style.display = 'flex';
-      form.reset();
-    });
+      sendBtn.textContent = 'Sending...';
+      sendBtn.disabled = true;
+      status.style.display = 'none';
 
-    function closeModal() {
-      modal.style.display = 'none';
-    }
-  </script>
-</body>
-</html>
+      const formData = new FormData(form);
+      const data = Object.fromEntries(formData);
 
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        if (response.ok) {
+          modal.style.display = 'flex';
+          form.reset();
+        } else {
+          status.textContent = 'Failed to send. Please WhatsApp us instead.';
+          status.style.color = 'red';
+          status.style.display = 'block';
+        }
+      } catch (error) {
+        status.textContent = 'Failed to send. Please WhatsApp us instead.';
+        status.style.color = 'red';
+        status.style.display
